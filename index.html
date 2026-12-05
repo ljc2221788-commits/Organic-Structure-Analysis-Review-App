@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>有机结构分析 · V5 全量完整版开卷考试复习系统</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>有机结构分析 · V5 全量完整版开卷复习工作台（含吴第4/5章2D NMR与质谱增补）</h1>
+      <p>交互式知识图谱 ⇄ 侧滑抽屉无缝联查 ⇄ 99 张可缩放原谱图 ⇄ 症状诊断向导 · 按 / 键秒搜</p>
+    </div>
+    <div class="header-right">
+      <div class="progress-wrap">
+        <span id="progText">已掌握 0/49</span>
+        <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        <span id="flagText">重点 0</span>
+      </div>
+      <button class="hdr-btn" id="btnExport">导出进度</button>
+      <button class="hdr-btn" id="btnImport">导入进度</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;" />
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="graph">🗺️ 交互式知识图谱</button>
+    <button class="tab-btn" data-tab="search">⚡ 开卷极速反查 (/)</button>
+    <button class="tab-btn" data-tab="wizard">🩺 谱图症状诊断向导</button>
+    <button class="tab-btn" data-tab="problems">📝 全题库+作业精批 (57)</button>
+    <button class="tab-btn" data-tab="matrices">📊 八大矩阵(含2D/APT/规范/作业防坑) &amp; 速查表</button>
+    <button class="tab-btn" data-tab="calc">🧮 波谱计算器套件</button>
+    <button class="tab-btn" data-tab="studio">📓 预留舱：笔记与自定义考点</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: Interactive Knowledge Graph + Connected Inspector -->
+  <section id="tab-graph" class="panel active">
+    <div class="graph-layout">
+      <div class="graph-box">
+        <h3 style="margin:0 0 6px; color:var(--primary);">点击任意模块或下方知识卡节点，右侧即时展开二级结论与关联习题</h3>
+        <div id="interactiveSvgHost"></div>
+        <div style="margin-top:10px; font-size:12.5px; font-weight:700; color:var(--muted);">21 张核心知识卡快速点选：</div>
+        <div id="kcChipGrid" class="kc-chip-grid"></div>
+      </div>
+      <div class="inspector-box" id="graphInspector"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Global Instant Search -->
+  <section id="tab-search" class="panel">
+    <div class="search-hero">
+      <input type="text" id="globalSearchInput" placeholder="随时按 / 键聚焦！输入波数(1760/2820)、位移(7.26/97.3)、m/z(105/109)、吴国骄、拉曼、重原子、勘误..." />
+      <div class="quick-chips">
+        <span class="chip" data-q="重原子">重原子效应</span>
+        <span class="chip" data-q="拉曼">拉曼/红外活性</span>
+        <span class="chip" data-q="选择定则">UV选择定则</span>
+        <span class="chip" data-q="助色团">助色团红移排序</span>
+        <span class="chip" data-q="1760">1760 乙烯酯</span>
+        <span class="chip" data-q="邻位效应">质谱邻位效应</span>
+        <span class="chip" data-q="DEPT">DEPT-135规律</span>
+        <span class="chip" data-q="勘误">教材3处勘误</span>
+        <span class="chip" data-q="香豆素">7-甲氧基香豆素</span>
+        <span class="chip" data-q="错题">❌ 作业错题订正</span>
+        <span class="chip" data-q="CD2Cl2">CD₂Cl₂ 溶剂峰</span>
+        <span class="chip" data-q="14-OMe">14-OMe 屏蔽反转</span>
+      </div>
+    </div>
+    <div id="searchResults"></div>
+  </section>
+
+  <!-- TAB 3: Interactive Symptom-to-Structure Diagnosis Wizard -->
+  <section id="tab-wizard" class="panel">
+    <div class="diag-grid">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0; color:var(--primary);">勾选你在考卷谱图上看到的信号特征（可多选联动）</h3>
+          <button class="btn btn-sm" id="btnClearDiag">清空勾选</button>
+        </div>
+        <div id="diagOptions"></div>
+      </div>
+      <div class="card" id="diagResults" style="position:sticky; top:118px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Full Solved Problem Bank + Original Spectra + Self-Test -->
+  <section id="tab-problems" class="panel">
+    <div class="toolbar">
+      <select id="probSourceFilter">
+        <option value="ALL">全部来源 (作业/随堂 + 钟PPT + 吴PDF + 薛松教材)</option>
+        <option value="HW">📌 仅本学期作业与随堂测验 (25题/8组)</option>
+        <option value="HW_FIX">❌ 仅作业错题订正与隐藏陷阱纠偏 (4组)</option>
+        <option value="PPT">仅课件 PPT / 吴国骄 PDF 题目</option>
+        <option value="教材">仅薛松教材第 1–7 章习题</option>
+        <option value="ERRATA">仅含教材勘误的题目 (3)</option>
+        <option value="FLAGGED">仅我收藏/标记的重点题</option>
+        <option value="UNMASTERED">仅尚未掌握的题目</option>
+      </select>
+      <select id="probModuleFilter"></select>
+      <select id="probKcFilter"><option value="ALL">全部知识卡映射</option></select>
+      <input type="text" id="probSearchInput" placeholder="搜索题号、分子式、化合物名或页码..." style="flex:1; min-width:170px;" />
+      <button class="btn btn-primary" id="toggleSelfTestBtn">开启自测模式（隐藏答案）</button>
+    </div>
+    <div id="probFilterBanner" style="margin-bottom:10px;"></div>
+    <div id="problemsList"></div>
+  </section>
+
+  <!-- TAB 5: Five Multi-Dimensional Matrices & 4 Golden Tables -->
+  <section id="tab-matrices" class="panel">
+    <div class="toolbar">
+      <input type="text" id="matSearchInput" placeholder="实时高亮过滤五大矩阵与四大速查表（如输入：邻位、1760、重原子、AA'BB'、CDCl3）..." style="flex:1;" />
+      <button class="btn btn-sm" id="btnClearMat">清除过滤</button>
+    </div>
+    <div id="matricesContainer"></div>
+  </section>
+
+  <!-- TAB 6: Calculators -->
+  <section id="tab-calc" class="panel">
+    <div class="calc-grid">
+      <div class="calc-card">
+        <h3>1. 分子式不饱和度 (Ω) &amp; 分子量 &amp; 同位素预判</h3>
+        <div class="form-row"><label>分子式：</label><input type="text" id="calcFormula" value="C10H8O3" /><button class="btn btn-primary btn-sm" id="btnCalcFormula">计算</button></div>
+        <div class="calc-out" id="outFormula"></div>
+      </div>
+      <div class="calc-card">
+        <h3>2. Woodward-Fieser UV λmax 速算器</h3>
+        <div class="form-row"><label>母体类型：</label>
+          <select id="wfBase">
+            <option value="214">异环/链状共轭二烯 (214 nm)</option>
+            <option value="253">同环共轭二烯 (253 nm)</option>
+            <option value="215">六元环/非环 α,β-不饱和酮 (215 nm)</option>
+            <option value="202">五元环 α,β-不饱和酮 (202 nm)</option>
+            <option value="210">α,β-不饱和醛 (210 nm)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>延伸共轭(+30)：</label><input type="number" id="wfExt" value="0" min="0" style="width:60px;" />
+          <label style="min-width:90px;">环外双键(+5)：</label><input type="number" id="wfExo" value="0" min="0" style="width:60px;" />
+        </div>
+        <div class="form-row">
+          <label>同环二烯(+39)：</label><input type="checkbox" id="wfHomo" />
+          <label style="min-width:100px;">二烯烷基(+5)：</label><input type="number" id="wfDieneAlk" value="0" min="0" style="width:55px;" />
+        </div>
+        <div class="form-row">
+          <label>烯酮 α/β/γ+ 烷基：</label>
+          <input type="number" id="wfA" value="0" min="0" style="width:48px;" />
+          <input type="number" id="wfB" value="0" min="0" style="width:48px;" />
+          <input type="number" id="wfG" value="0" min="0" style="width:48px;" />
+        </div>
+        <div class="form-row">
+          <label>烯酮溶剂校正：</label>
+          <select id="wfSolv"><option value="0">乙醇/甲醇(0)</option><option value="-8">水(-8)</option><option value="1">氯仿(+1)</option><option value="7">乙醚(+7)</option><option value="11">己烷(+11)</option></select>
+          <button class="btn btn-primary btn-sm" id="btnCalcWF">计算</button>
+        </div>
+        <div class="calc-out" id="outWF"></div>
+      </div>
+      <div class="calc-card">
+        <h3>3. ¹H NMR Shoolery (X-CH₂-Y) &amp; Hz/ppm 换算</h3>
+        <div class="form-row"><label>取代基 X：</label><select id="shX"></select><label style="min-width:72px;">取代基 Y：</label><select id="shY"></select></div>
+        <div class="form-row"><label>频率(MHz)：</label><input type="number" id="nmrFreq" value="400" style="width:74px;" /><label style="min-width:65px;">Δδ(ppm)：</label><input type="number" id="nmrDppm" value="0.02" step="0.005" style="width:74px;" /><button class="btn btn-primary btn-sm" id="btnCalcNMR">计算</button></div>
+        <div class="calc-out" id="outNMR"></div>
+      </div>
+      <div class="calc-card">
+        <h3>4. 单取代苯 ¹³C NMR 化学位移估算 (128.5 + Z)</h3>
+        <div class="form-row"><label>苯环取代基：</label><select id="c13Sub"></select><button class="btn btn-primary btn-sm" id="btnCalcC13">计算</button></div>
+        <div class="calc-out" id="outC13"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: Extensible Reserved Studio (Personal Notes + Custom Cards/Problems + Exam Checklist) -->
+  <section id="tab-studio" class="panel">
+    <div class="calc-grid">
+      <div class="calc-card">
+        <h3>📌 考前 10 分钟冲刺核对清单（勾选自动保存）</h3>
+        <div id="checklistHost" style="font-size:13.5px; line-height:1.9;"></div>
+      </div>
+
+      <div class="calc-card">
+        <h3>➕ 预留扩充口：录入老师新增重点 / 新作业 / 模拟题</h3>
+        <div class="form-row"><label>归属模块：</label><select id="custMod"></select></div>
+        <div class="form-row"><label>标题/题干：</label><input type="text" id="custTitle" placeholder="如：考前串讲补充 — 某化合物¹³C归属" style="flex:1;" /></div>
+        <div class="form-row"><label>参考页码：</label><input type="text" id="custRef" placeholder="如：串讲PPT P12 / 模拟卷第3题" style="flex:1;" /></div>
+        <div class="form-row"><label>核心结论/解析：</label><textarea id="custAns" rows="3" style="flex:1; padding:6px; border:1px solid var(--border); border-radius:6px; font-family:inherit; font-size:13px;" placeholder="写下判定要点、公式或易错提醒..."></textarea></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" id="btnAddCustom">保存至本地预留库</button>
+          <button class="btn" id="btnOpenFlash" onclick="window.open('随身闪卡与模拟自测联动版.html','_blank')">🃏 打开同目录随身闪卡 (104卡)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h3 style="margin:0 0 8px; color:var(--primary);">🗂️ 我录入的自定义考点与预留题库</h3>
+      <div id="customListHost"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px; color:var(--primary);">✏️ 我在各知识卡 / 习题上留下的专属便签批注汇总</h3>
+      <div id="notesSummaryHost"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Slide-Over Connected Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="connDrawer">
+  <div class="drawer-head">
+    <strong id="drawerTitle">联动预览</strong>
+    <button class="hdr-btn" id="btnCloseDrawer">关闭 (ESC)</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- Full-Screen Lightbox for Original Spectra -->
+<div class="lightbox" id="lightbox">
+  <img id="lbImg" src="" alt="" />
+  <div class="lightbox-cap" id="lbCap"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
